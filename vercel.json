@@ -1,0 +1,21 @@
+{
+    "version": 2,
+    "rewrites": [
+        {
+            "source": "/global.js",
+            "destination": "/public/global.js"
+        },
+        {
+            "source": "/payment-refund",
+            "destination": "/public/payment-refund.html"
+        },
+        {
+            "source": "/payment-success",
+            "destination": "/public/payment-success.html"
+        },
+        {
+            "source": "/payment-cancel",
+            "destination": "/public/payment-cancel.html"
+        }
+    ]
+}

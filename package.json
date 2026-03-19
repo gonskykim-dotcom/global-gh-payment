@@ -1,0 +1,13 @@
+{
+  "name": "fintree-pay-vercel",
+  "version": "1.0.0",
+  "description": "Fintree Pay Integration with Vercel Serverless Functions",
+  "main": "api/verify.js",
+  "dependencies": {
+    "axios": "^1.6.0",
+    "resend": "^6.9.1"
+  },
+  "scripts": {
+    "start": "vercel dev"
+  }
+}

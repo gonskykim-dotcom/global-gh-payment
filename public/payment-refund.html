@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>결제 취소 요청</title>
+    <style>
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: #f5f5f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #1d1d1f;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d2d2d7;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: #0071e3;
+        }
+
+        .btn-refund {
+            width: 100%;
+            padding: 16px;
+            background-color: #ff3b30;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-refund:hover {
+            background-color: #d70015;
+        }
+
+        .info-box {
+            background: #fbfbfd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 25px;
+            border: 1px solid #e5e5e5;
+        }
+
+        .info-title {
+            font-weight: bold;
+            font-size: 13px;
+            color: #86868b;
+            margin-bottom: 5px;
+        }
+
+        .info-content {
+            font-size: 13px;
+            color: #1d1d1f;
+            line-height: 1.5;
+        }
+
+        #result-display {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+
+        .error {
+            background-color: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>결제 취소 요청</h2>
+
+
+
+        <div class="form-group">
+            <label for="rootTrackId">주문번호 (order_no)</label>
+            <input type="text" id="rootTrackId" placeholder="예: 202602135858588">
+        </div>
+
+        <div class="form-group">
+            <label for="rootTrxDay">거래일자</label>
+            <input type="text" id="rootTrxDay" placeholder="예: 20260213">
+        </div>
+
+        <div class="form-group">
+            <label for="amount">취소 금액 (전체금액입력)</label>
+            <input type="number" id="amount" placeholder="미입력 시 전체 취소">
+        </div>
+
+        <button class="btn-refund" id="refund-btn">즉시 취소하기</button>
+
+        <div id="result-display"></div>
+
+        <div class="info-box">
+            <div class="info-title">주의사항</div>
+            <div class="info-content">
+                - 승인 취소 및 매입 취소는 결제 당일 또는 정산 전까지만 가능합니다.<br>
+                - 부분 취소 시 기존 금액 이하로 입력해 주세요.
+            </div>
+        </div>
+    </div>
+
+    <!-- Vercel 스크립트 연결 -->
+    <script src="/global.js"></script>
+</body>
+
+</html>
