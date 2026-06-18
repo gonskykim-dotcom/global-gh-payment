@@ -10,15 +10,32 @@
     // --- Multi-Tenant Configuration ---
     const TENANTS = {
         'pg-test.imweb.me': {
-            PUBLIC_KEY: '--pk_0609-125e50-859-c21a1',
-            TID: '1234'
+            PUBLIC_KEY: 'pk_ba4b-416eb8-712-e891b',
+            TID: 'TMN025997'
+        },
+        'allinweb002.cafe24.com': {
+            PUBLIC_KEY: 'pk_ba4b-416eb8-712-e891b',
+            TID: 'TMN025997'
+        },
+        'repflix.uriweb.kr': {
+            PUBLIC_KEY: 'pk_acdc-acdc97-acd-acdc9',
+            TID: 'TMN010026'
         },
         'repflix1.co.kr': {
-            PUBLIC_KEY: atob('cGtfYjQxNS04NDkz') + atob('OTQtNDhiLWMzMzg3'),
+            PUBLIC_KEY: 'pk_acdc-acdc97-acd-acdc9',
+            TID: 'TMN010026'
+        },
+       'repflix2.co.kr': {
+            PUBLIC_KEY: 'pk_acdc-acdc97-acd-acdc9',
             TID: 'TMN010026'
         },
         // Site 3
         'celeb1004.kr': {
+            PUBLIC_KEY: 'pk_0609-125e50-859-c21a1',
+            TID: 'TMN010023'
+        },
+                // Site 3
+        'www.celeb1004.kr': {
             PUBLIC_KEY: 'pk_0609-125e50-859-c21a1',
             TID: 'TMN010023'
         },
@@ -32,10 +49,55 @@
             PUBLIC_KEY: 'pk_91b5-fbf2fb-df9-5715e',
             TID: 'TMN010022'
         },
+                // Site 5
+        'gengen.co.kr': {
+            PUBLIC_KEY: 'pk_91b5-fbf2fb-df9-5715e',
+            TID: 'TMN010022'
+        },
         // Site 6
-        'site6.com': {
-            PUBLIC_KEY: '',
-            TID: '1234'
+        'cred1.co.kr': {
+            PUBLIC_KEY: 'pk_25c5-3f6e5f-e66-3d901',
+            TID: 'TMN010160'
+        },
+                // Site 7
+        'cred.uriweb.kr': {
+            PUBLIC_KEY: 'pk_25c5-3f6e5f-e66-3d901',
+            TID: 'TMN010160'
+        },
+        // Site 7
+        'gayoon.top': {
+            PUBLIC_KEY: 'pk_956b-dfa23e-073-707a8',
+            TID: 'TMN009865'
+        },
+                // Site 7
+        'gayoon.shop': {
+            PUBLIC_KEY: 'pk_956b-dfa23e-073-707a8',
+            TID: 'TMN009865'
+        },
+                // Site 7
+        'gayoonshop.uriweb.kr': {
+            PUBLIC_KEY: 'pk_956b-dfa23e-073-707a8',
+            TID: 'TMN009865'
+        },
+        'www.mare2.com': {
+            PUBLIC_KEY: 'pk_1bcf-2e2423-de7-12ea2',
+            TID: 'TMN009879'
+        },
+        'mare2.com': {
+            PUBLIC_KEY: 'pk_1bcf-2e2423-de7-12ea2',
+            TID: 'TMN009879'
+        },
+        'julianne1.com': {
+            PUBLIC_KEY: 'pk_acdf-acdff5-acd-acdff',
+            TID: 'TMN025926'
+        },
+        'de-reina.co.kr': {
+            PUBLIC_KEY: 'pk_acdf-acdff5-acd-acdff',
+            TID: 'TMN025926'
+        },
+        'luxcrew.co.kr': {
+            PUBLIC_KEY: 'pk_ba4b-416eb8-712-e891b',
+            TID: 'TMN025997'
         }
     };
 
@@ -125,6 +187,29 @@
         return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "));
     }
 
+    // --- Byte Length Helpers (PG사 ITEM_NAME 50바이트 제한 대응) ---
+    function getByteLength(str) {
+        let bytes = 0;
+        for (let i = 0; i < str.length; i++) {
+            const code = str.charCodeAt(i);
+            if (code <= 0x7F) bytes += 1;
+            else if (code <= 0x7FF) bytes += 2;
+            else bytes += 3;
+        }
+        return bytes;
+    }
+
+    function truncateToBytes(str, maxBytes) {
+        let bytes = 0;
+        for (let i = 0; i < str.length; i++) {
+            const code = str.charCodeAt(i);
+            const charBytes = (code <= 0x7F) ? 1 : (code <= 0x7FF) ? 2 : 3;
+            if (bytes + charBytes > maxBytes) return str.substring(0, i);
+            bytes += charBytes;
+        }
+        return str;
+    }
+
     // --- Page Handlers ---
 
     // --- Shared Payment Logic ---
@@ -201,7 +286,7 @@
             const checkInterval = setInterval(() => {
                 // 결제수단 섹션 찾기 (헤더 텍스트로 찾음)
                 const headers = Array.from(document.querySelectorAll('header, h2, h3, .title, .css-17g8nhj')); // .css-17g8nhj 추가
-                const paymentHeader = headers.find(h => h.innerText.includes('결제수단'));
+                const paymentHeader = headers.find(h => h.innerText.replace(/\s/g, '').includes('결제수단'));
 
                 if (!paymentHeader) return;
 
@@ -478,9 +563,8 @@
                     qty = itemEls.length.toString(); // Fallback: 상품명 개수
                 }
 
-                if (itemEls.length > 1) {
-                    itemName = itemName + " 외 " + (itemEls.length - 1) + "건";
-                }
+                // 주의: 여기서 " 외 N건"을 추가하지 않음 (handleShopPaymentComplete에서 바이트 기준으로 한 번만 추가)
+                // qty에 총 수량이 이미 반영되어 있으므로 접미사는 최종 단계에서 처리
             } else {
                 // 우선순위 2: 텍스트 기반 탐색 (Fallback)
                 let productAreaFound = false;
@@ -657,8 +741,14 @@
                     params.userEmail = stored.userEmail;
 
                     var baseName = stored.itemName || "상품";
-                    if (baseName.length > 20) baseName = baseName.substring(0, 20) + "...";
-                    params.itemName = baseName + (stored.qty > 1 ? " 외 " + (stored.qty - 1) + "건" : "");
+                    var MAX_ITEM_BYTES = 50; // PG사 ITEM_NAME 최대 50바이트
+                    var suffix = (stored.qty > 1 ? " 외 " + (stored.qty - 1) + "건" : "");
+                    var suffixBytes = getByteLength(suffix);
+                    var availableBytes = MAX_ITEM_BYTES - suffixBytes;
+                    if (getByteLength(baseName) > availableBytes) {
+                        baseName = truncateToBytes(baseName, availableBytes - getByteLength("...")) + "...";
+                    }
+                    params.itemName = baseName + suffix;
 
                     // [핵심 수정] URL의 order_no가 localStorage와 다르면 localStorage 갱신
                     // shop_payment_complete 페이지의 order_no가 실제 결제에 사용되는 trackId이므로
